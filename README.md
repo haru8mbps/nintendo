@@ -37,3 +37,7 @@
 ## プライバシー
 
 非表示にしたメーカーの一覧は、ブラウザの中にだけ保存されます。詳しくは[プライバシーポリシー](https://haru8mbps.github.io/nintendo/)をご覧ください。
+
+## ライセンス
+
+[MIT License](LICENSE)
