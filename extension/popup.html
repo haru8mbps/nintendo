@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>メーカー非表示 for Nintendo</title>
+<link rel="stylesheet" href="popup.css">
+<header>
+  <img src="icons/active-48.png" alt="" width="28" height="28">
+  <h1>メーカー非表示 for Nintendo</h1>
+  <span id="count">0</span>
+</header>
+<div id="search" hidden>
+  <input id="query" type="search" placeholder="メーカー名でさがす" aria-label="メーカー名でさがす" autocomplete="off">
+</div>
+<ul id="list"></ul>
+<p id="empty" hidden></p>
+<p id="error" role="alert"></p>
+<footer id="footer" hidden>
+  <button id="all" type="button">すべて再表示</button>
+</footer>
+<script src="popup.js"></script>
+</html>

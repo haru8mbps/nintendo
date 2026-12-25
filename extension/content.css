@@ -1,0 +1,38 @@
+.maker-hider-hidden { display: none !important; }
+
+.maker-hider-button {
+  flex: none;
+  padding: 1px 9px;
+  border: 1px solid #e60012;
+  border-radius: 99px;
+  background: #fff;
+  color: #e60012;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.maker-hider-button:hover,
+.maker-hider-button:focus-visible { background: #e60012; color: #fff; }
+.maker-hider-button:disabled { opacity: .5; cursor: default; }
+
+/* 公式サイト：メーカー名の行。右端には年齢区分のマークが重なるので、その分を空ける */
+.nc3-c-softCard__companyWrapper:has(.maker-hider-button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 40px;
+}
+.nc3-c-softCard__companyWrapper:has(.maker-hider-button) .nc3-c-softCard__company { min-width: 0; }
+
+/* Nintendo Store：メーカー名とボタンの行 */
+.maker-hider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #727272;
+  font-size: 12px;
+}
+.maker-hider-row span { min-width: 0; overflow-wrap: anywhere; }

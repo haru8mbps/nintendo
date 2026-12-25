@@ -1,0 +1,78 @@
+:root { --red: #e60012; --text: #333; --sub: #6b6b6b; --line: #e8e8e8; --gray: #f3f3f3; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* Chromeのポップアップは高さ600pxまで。一覧だけをスクロールさせ、見出しと操作は常に見せる */
+body {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-height: 580px;
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font: 13px/1.5 "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--red);
+  color: #fff;
+}
+header img { border: 2px solid #fff; border-radius: 9px; }
+h1 { flex: 1; margin: 0; font-size: 15px; font-weight: 700; }
+#count {
+  min-width: 32px;
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--red);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#search { flex: none; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+#query {
+  width: 100%;
+  padding: 8px 14px;
+  border: 2px solid var(--gray);
+  border-radius: 99px;
+  background: var(--gray);
+  color: inherit;
+  font: inherit;
+}
+#query:focus { border-color: var(--red); outline: none; background: #fff; }
+
+ul { flex: 1 1 auto; min-height: 0; margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; }
+li { display: flex; align-items: center; gap: 12px; padding: 5px 16px; }
+li + li { border-top: 1px solid var(--line); }
+li:hover { background: #fff5f5; }
+li span { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+button {
+  padding: 4px 14px;
+  border: 2px solid var(--red);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--red);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover, button.confirm { background: var(--red); color: #fff; }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+li button { flex: none; }
+
+#empty { margin: 0; padding: 28px 24px; color: var(--sub); text-align: center; }
+#error { margin: 0; padding: 0 16px; color: var(--red); font-weight: 700; }
+#error:not(:empty) { padding-block: 8px; }
+
+footer { flex: none; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--gray); }
+footer button { width: 100%; padding-block: 7px; }
