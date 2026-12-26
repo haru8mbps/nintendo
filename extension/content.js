@@ -3,19 +3,20 @@
 const LIST = ".nc3-as-result__listContainer";
 const ITEM = ".nc3-as-result__listItem";
 
-let makers = null; // このページを表示した時点の非表示メーカー
+let filter = null; // このページを表示した時点の条件
 
 const nameOf = (item) => item.querySelector(".nc3-c-softCard__company")?.textContent.trim() ?? "";
 
 function decorate() {
-  if (!makers) return;
+  if (!filter) return;
   for (const item of document.querySelectorAll(`${LIST} ${ITEM}`)) {
     const maker = nameOf(item);
     if (!maker) continue;
     // 通常は検索の時点で除外済み。サイト側の変更で効かなくなったときの保険
-    item.classList.toggle("maker-hider-hidden", makers.includes(maker));
+    item.classList.toggle("maker-hider-hidden", isHidden(filter, maker));
 
-    if (item.querySelector(".maker-hider-button")) continue;
+    // 非表示がオフの間は、押しても隠れないのでボタンを出さない
+    if (!filter.hideOn || item.querySelector(".maker-hider-button")) continue;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "maker-hider-button";
@@ -54,15 +55,12 @@ function leaveMissingPage() {
   location.replace(url);
 }
 
-const isSame = (a, b) => a.length === b.length && a.every((m) => b.includes(m));
-const load = async () => (await chrome.storage.local.get({ makers: [] })).makers;
-
 async function reloadIfChanged() {
-  if (makers && !isSame(makers, await load())) reloadKeepingScroll();
+  if (filter && !isSameFilter(filter, await loadFilter())) reloadKeepingScroll();
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.makers) reloadIfChanged();
+  if (area === "local") reloadIfChanged();
 });
 
 // 「戻る」で以前の画面がそのまま復元されたとき、その間の変更を反映する
@@ -76,12 +74,12 @@ new MutationObserver(() => {
   leaveMissingPage();
 }).observe(document, { childList: true, subtree: true });
 
-// 読み込みに失敗しても一覧自体は表示されるよう、そのときは空の一覧を渡す
-load().catch((error) => {
+// 読み込みに失敗しても一覧自体は表示されるよう、そのときは条件なしとして扱う
+loadFilter().catch((error) => {
   console.error("[メーカー非表示]", error);
-  return [];
-}).then((list) => {
-  makers = list;
-  document.dispatchEvent(new CustomEvent("maker-hider-list", { detail: JSON.stringify(list) }));
+  return NO_FILTER;
+}).then((loaded) => {
+  filter = loaded;
+  document.dispatchEvent(new CustomEvent("maker-hider-list", { detail: JSON.stringify(filter) }));
   decorate();
 });

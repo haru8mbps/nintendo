@@ -1,9 +1,9 @@
-// Nintendo Store のセール一覧（isSale=true）で、非表示メーカーの商品を隠す。
+// Nintendo Store のセール一覧（isSale=true）で、条件に合わないメーカーの商品を隠す。
 // 空いた分の補充は store-page.js が行う。ここでは補充が届くまでの間も含めて画面上で隠す。
 
 const TILE = '[data-testid="ProductList_ProductTile"]';
 const makerOf = new Map(); // 商品ID → メーカー名
-let makers = null;
+let filter = null; // 表示の条件
 let ready = false;
 let changed = false; // このページを開いた後に設定が変わったか
 
@@ -17,7 +17,7 @@ function isSaleList() {
 }
 
 function refresh() {
-  if (!makers) return;
+  if (!filter) return;
   const active = isSaleList();
 
   // 設定が変わったら、補充し直すために読み直す。別のページにいる間の変更は、一覧に戻ったときに反映する
@@ -28,7 +28,7 @@ function refresh() {
   }
 
   // Reactが管理する要素は書き換えず、スタイルだけで隠す
-  const hidden = active ? [...makerOf].filter(([, maker]) => makers.includes(maker)) : [];
+  const hidden = active ? [...makerOf].filter(([, maker]) => isHidden(filter, maker)) : [];
   const css = hidden
     .map(([id]) => `${TILE}:has(> a[id="ProductList_ProductTile_${CSS.escape(id)}_Link"]){display:none!important}`)
     .join("\n");
@@ -46,6 +46,7 @@ function refresh() {
     }
     if (!row) row = createRow(tile);
     const [name, button] = row.children;
+    button.hidden = !filter.hideOn; // オフの間は、押しても隠れないので出さない
     // 同じ枠が別の商品に使い回されることがあるため、毎回合わせる
     if (button.dataset.maker !== maker) {
       button.dataset.maker = maker;
@@ -96,18 +97,16 @@ document.addEventListener("maker-hider-last-page", (event) => {
   location.replace(url);
 });
 
-const isSame = (a, b) => a.length === b.length && a.every((m) => b.includes(m));
-
 async function load() {
-  let list = [];
+  let loaded = NO_FILTER;
   try {
-    list = (await chrome.storage.local.get({ makers: [] })).makers;
+    loaded = await loadFilter();
   } catch (error) {
     console.error("[メーカー非表示]", error);
   }
-  if (makers && !isSame(makers, list)) changed = true;
-  makers = list;
-  document.dispatchEvent(new CustomEvent("maker-hider-list", { detail: JSON.stringify(list) }));
+  if (filter && !isSameFilter(filter, loaded)) changed = true;
+  filter = loaded;
+  document.dispatchEvent(new CustomEvent("maker-hider-list", { detail: JSON.stringify(filter) }));
   refresh();
 }
 chrome.storage.onChanged.addListener(load);

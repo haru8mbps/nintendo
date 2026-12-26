@@ -13,6 +13,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
+.maker-hider-button[hidden] { display: none; }
 .maker-hider-button:hover,
 .maker-hider-button:focus-visible { background: #e60012; color: #fff; }
 .maker-hider-button:disabled { opacity: .5; cursor: default; }

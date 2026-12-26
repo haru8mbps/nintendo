@@ -1,33 +1,40 @@
-// 非表示メーカーの保存と、アイコンの色の切り替えを担当する。検索への反映は page.js が行う。
-
-async function getMakers() {
-  return (await chrome.storage.local.get({ makers: [] })).makers;
-}
+// 非表示メーカーと主要メーカーの保存、アイコンの色の切り替えを担当する。検索への反映は page.js などが行う。
+importScripts("filter.js");
 
 // 連続操作で更新が前後しないよう、1件ずつ順番に処理する
 let queue = Promise.resolve();
 
-function update(change) {
+// extra は一緒に保存する値
+function update(key, change, extra = {}) {
   const run = queue.then(async () => {
-    const before = await getMakers();
-    const makers = change(before);
-    await chrome.storage.local.set({ makers });
-    return makers;
+    const before = (await loadSettings())[key];
+    const after = change(before);
+    await chrome.storage.local.set({ [key]: after, ...extra });
+    return { ...extra, [key]: after, added: after.filter((m) => !before.includes(m)).length };
   });
   queue = run.catch(() => {});
   return run;
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  const { type, maker } = message;
-  let change;
-  if (type === "hide") change = (list) => [...list.filter((m) => m !== maker), maker];
-  else if (type === "show") change = (list) => list.filter((m) => m !== maker);
-  else if (type === "showAll") change = () => [];
-  else return false;
+const add = (list, maker) => [...list.filter((m) => m !== maker), maker];
+const remove = (list, maker) => list.filter((m) => m !== maker);
 
-  update(change).then(
-    (makers) => sendResponse({ ok: true, makers }),
+const ACTIONS = {
+  hide: ({ maker }) => update("makers", (list) => add(list, maker)),
+  show: ({ maker }) => update("makers", (list) => remove(list, maker)),
+  // 非表示は今の一覧に追加し、主要メーカーはファイルの内容に置き換える（外した状態も再現するため）
+  import: ({ makers, majors }) =>
+    update("makers", (list) => [...new Set([...list, ...makers])], majors ? { majors } : {}),
+  addMajor: ({ maker }) => update("majors", (list) => add(list, maker)),
+  removeMajor: ({ maker }) => update("majors", (list) => remove(list, maker)),
+  resetMajors: () => update("majors", () => DEFAULT_MAJORS),
+};
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  const action = ACTIONS[message.type];
+  if (!action) return false;
+  action(message).then(
+    (result) => sendResponse({ ok: true, ...result }),
     (error) => sendResponse({ ok: false, error: String(error) }),
   );
   return true; // 非同期で応答する

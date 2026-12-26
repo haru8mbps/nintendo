@@ -1,11 +1,11 @@
-// ページ本体と同じ環境（MAIN world）で動き、セール一覧の検索に除外条件（xopt_maker[]）を足す。
+// ページ本体と同じ環境（MAIN world）で動き、セール一覧の検索に、除外（xopt_maker[]）と限定（opt_maker[]）の条件を足す。
 // 元の GET のままだとURLが約8KBを超えた時点で 414 エラーになるため、
-// 条件を本文に入れる POST で送り、除外メーカーが何社でも1回で取得する。
+// 条件を本文に入れる POST で送り、メーカーが何社でも1回で取得する。
 (() => {
   const API = "https://search.nintendo.jp/nintendo_soft/search.json";
 
-  // 非表示メーカーは content.js が保存領域から読み、イベントで渡してくる
-  const makersReady = new Promise((resolve) => {
+  // 表示の条件は content.js が保存領域から読み、イベントで渡してくる
+  const filterReady = new Promise((resolve) => {
     document.addEventListener("maker-hider-list", (e) => resolve(JSON.parse(e.detail)), { once: true });
   });
 
@@ -25,11 +25,13 @@
   XMLHttpRequest.prototype.send = function (body) {
     const query = pending.get(this);
     if (query === undefined) return send.call(this, body);
-    makersReady.then((makers) => {
+    filterReady.then(({ makers, only }) => {
       if (pending.get(this) !== query) return; // 待っている間に中止・再利用された
       pending.delete(this);
       this.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
-      send.call(this, query + makers.map((m) => `&xopt_maker[]=${encodeURIComponent(m)}`).join(""));
+      // 限定する相手が0社のときも条件が消えないよう、存在しない名前で検索して0件にする
+      const conditions = (name, list) => list.map((m) => `&${name}[]=${encodeURIComponent(m)}`).join("");
+      send.call(this, query + conditions("xopt_maker", makers) + conditions("opt_maker", only?.length === 0 ? ["該当なし"] : only ?? []));
     });
   };
 

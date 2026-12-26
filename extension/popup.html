@@ -6,16 +6,46 @@
 <header>
   <img src="icons/active-48.png" alt="" width="28" height="28">
   <h1>メーカー非表示 for Nintendo</h1>
-  <span id="count">0</span>
 </header>
-<div id="search" hidden>
-  <input id="query" type="search" placeholder="メーカー名でさがす" aria-label="メーカー名でさがす" autocomplete="off">
-</div>
-<ul id="list"></ul>
-<p id="empty" hidden></p>
+<main>
+  <section>
+    <label>
+      <span>主要メーカーだけ表示</span>
+      <span id="majorCount" class="count">0</span>
+      <input id="majorOnly" type="checkbox" role="switch">
+    </label>
+    <details name="maker-list">
+      <summary>一覧を見る・変える</summary>
+      <input id="majorQuery" type="search" placeholder="メーカー名で検索して追加" aria-label="主要メーカーに追加するメーカー名" autocomplete="off">
+      <p id="majorNote" class="note" role="status"></p>
+      <ul id="majorList" class="chips"></ul>
+      <button id="resetMajors" type="button">初期のリストに戻す</button>
+    </details>
+  </section>
+  <section>
+    <label>
+      <span>選んだメーカーを非表示</span>
+      <span id="count" class="count">0</span>
+      <input id="hideOn" type="checkbox" role="switch">
+    </label>
+    <details name="maker-list">
+      <summary>一覧を見る・変える</summary>
+      <input id="query" type="search" placeholder="メーカー名で検索して追加" aria-label="非表示にするメーカー名" autocomplete="off">
+      <p id="note" class="note" role="status"></p>
+      <ul id="list" class="chips"></ul>
+      <p id="empty" hidden>まだありません。セール一覧の各ソフトにある非表示ボタンを押すか、上の欄で検索して追加します。</p>
+    </details>
+  </section>
+</main>
 <p id="error" role="alert"></p>
-<footer id="footer" hidden>
-  <button id="all" type="button">すべて再表示</button>
+<footer>
+  <p>非表示リストと主要メーカーの対象を、ファイルに保存したり、保存したファイルから戻したりできます。</p>
+  <div>
+    <button id="export" type="button">ファイルに書き出す</button>
+    <button id="import" type="button">ファイルから読み込む</button>
+  </div>
 </footer>
+<script src="filter.js"></script>
+<script src="makers.js"></script>
 <script src="popup.js"></script>
 </html>

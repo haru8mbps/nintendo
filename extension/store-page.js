@@ -1,6 +1,7 @@
 // Nintendo Store のページと同じ環境（MAIN world）で動く。
 //  1. 商品データから「商品ID → メーカー名」を集めて store.js に渡す（画面にはメーカー名が出ないため）
 //  2. セール一覧の検索結果から非表示メーカーを抜き、続きのページから補充して1ページ分を埋める
+//     （主要メーカーだけを表示するときは、社数が多すぎなければ検索条件で限定し、補充はしない）
 (() => {
   const PAGE_SIZE = 18;
   const STATE_KEY = "makerHiderStore";
@@ -10,12 +11,12 @@
   const notify = (type, detail) =>
     document.dispatchEvent(new CustomEvent(type, { detail: JSON.stringify(detail) }));
 
-  // 非表示メーカーは store.js が保存領域から読んで渡してくる
-  let makers = new Promise((resolve) => {
+  // 表示の条件は store.js が保存領域から読んで渡してくる
+  let filter = new Promise((resolve) => {
     document.addEventListener("maker-hider-list", (event) => {
-      const list = JSON.parse(event.detail);
-      resolve(list);
-      makers = Promise.resolve(list);
+      const received = JSON.parse(event.detail);
+      resolve(received);
+      filter = Promise.resolve(received);
     });
   });
 
@@ -57,8 +58,26 @@
     return response.json();
   }
 
-  // 非表示メーカーの商品が全部で何件あるか
-  async function countHidden(args, url, list) {
+  // 条件の一番後ろに、メーカーの指定を加えたURLを作る
+  function withMakers(url, list) {
+    const next = Math.max(...[...refinements(url).values()].map((r) => r.number)) + 1;
+    const query = new URL(url);
+    query.searchParams.set(`c_prefn${next}`, "manufacturerName");
+    query.searchParams.set(`c_prefv${next}`, list.join("|"));
+    return query;
+  }
+
+  // 決まったメーカーだけの一覧
+  async function searchOnly(args, url, list) {
+    // 1社も残らないときも条件が空にならないよう、存在しない名前で検索して0件にする
+    const data = await getJson(args, withMakers(url, list.length > 0 ? list : ["該当なし"]));
+    const lastPage = Math.ceil(data.pagingInfo.totalCount / PAGE_SIZE);
+    if (lastPage > 0 && Number(url.searchParams.get("c_page") ?? 1) > lastPage) notify("maker-hider-last-page", lastPage);
+    return data;
+  }
+
+  // 指定したメーカーの商品が全部で何件あるか
+  async function countOf(args, url, list) {
     const chunks = [[]];
     let length = 0;
     for (const maker of list) {
@@ -70,12 +89,9 @@
       chunks.at(-1).push(maker);
       length += size;
     }
-    const next = Math.max(...[...refinements(url).values()].map((r) => r.number)) + 1;
     const counts = await Promise.all(chunks.map(async (chunk) => {
-      const query = new URL(url);
+      const query = withMakers(url, chunk);
       query.searchParams.set("c_page", "1");
-      query.searchParams.set(`c_prefn${next}`, "manufacturerName");
-      query.searchParams.set(`c_prefv${next}`, chunk.join("|"));
       return (await getJson(args, query)).pagingInfo.totalCount;
     }));
     return counts.reduce((sum, count) => sum + count, 0);
@@ -92,7 +108,7 @@
     return { key, total, hidden: null, ranges: {} };
   }
 
-  async function refill(args, url, list) {
+  async function refill(args, url, { makers, only }) {
     const pageNumber = Number(url.searchParams.get("c_page") ?? 1);
     const base = new URL(url);
     base.searchParams.delete("c_page");
@@ -109,8 +125,8 @@
 
     const original = await getPage(pageNumber);
     const total = original.pagingInfo.totalCount;
-    const state = loadState(`${base.search}\n${[...list].sort().join("\n")}`, total);
-    state.hidden ??= await countHidden(args, url, list);
+    const state = loadState(JSON.stringify([base.search, [...makers].sort(), only && [...only].sort()]), total);
+    state.hidden ??= only ? total - await countOf(args, url, only) : await countOf(args, url, makers);
 
     const visible = Math.max(0, total - state.hidden);
     const lastPage = Math.ceil(visible / PAGE_SIZE);
@@ -130,7 +146,10 @@
       return finish([]);
     }
 
-    const isVisible = (product) => !list.includes(product.manufacturerName?.trim());
+    const isVisible = (product) => {
+      const maker = product.manufacturerName?.trim();
+      return only ? only.includes(maker) : !makers.includes(maker);
+    };
     const rawPage = (offset) => Math.floor(offset / PAGE_SIZE) + 1;
     // まとめて先に取りに行くページ数。隠す割合が高いほど多く必要になる
     const batch = Math.min(6, Math.ceil(total / visible) + 1);
@@ -196,10 +215,13 @@
     if (!address.includes("/api/custom/search/")) return originalFetch.apply(this, args);
 
     const url = new URL(address, location.href);
-    const list = isTarget(url) ? await makers : [];
-    if (list.length > 0) {
+    const { makers, only } = isTarget(url) ? await filter : { makers: [], only: null };
+    if (only || makers.length > 0) {
       try {
-        const data = await refill(args, url, list);
+        const allowed = only && only.filter((maker) => !makers.includes(maker));
+        const data = allowed && encodeURIComponent(allowed.join("|")).length <= MAX_VALUES_LENGTH
+          ? await searchOnly(args, url, allowed)
+          : await refill(args, url, { makers, only: allowed });
         publish(data);
         return new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json" } });
       } catch (error) {

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>設定の読み込み | メーカー非表示 for Nintendo</title>
+<link rel="stylesheet" href="popup.css">
+<body class="page">
+<header>
+  <img src="icons/active-48.png" alt="" width="28" height="28">
+  <h1>設定の読み込み</h1>
+</header>
+<main>
+  <p>「ファイルに書き出す」で保存したJSONファイルを選んでください。選ぶとすぐに反映します。</p>
+  <ul>
+    <li><b>非表示リスト</b>：今のリストは残したまま、ファイルにあるメーカーを追加します。</li>
+    <li><b>主要メーカーの対象</b>：ファイルの内容に置き換えます。ファイルに入っていなければ、今のまま変えません。</li>
+  </ul>
+  <input id="file" type="file" accept=".json,application/json" aria-label="JSONファイル">
+  <p id="result" role="status"></p>
+</main>
+<script src="import.js"></script>
+</body>
+</html>
