@@ -46,7 +46,8 @@
   // メーカーを指定した絞り込みは、本人がそのメーカーを見たい場合なので対象外
   function isTarget(url) {
     const conditions = refinements(url);
-    return conditions.get("isSale")?.value === "true" && !conditions.has("manufacturerName");
+    return conditions.get("isSale")?.value === "true"
+      && !conditions.has("manufacturerName") && !url.searchParams.has("c_manufacturerName");
   }
 
   // ---- 取得 ----
@@ -73,6 +74,8 @@
     const data = await getJson(args, withMakers(url, list.length > 0 ? list : ["該当なし"]));
     const lastPage = Math.ceil(data.pagingInfo.totalCount / PAGE_SIZE);
     if (lastPage > 0 && Number(url.searchParams.get("c_page") ?? 1) > lastPage) notify("maker-hider-last-page", lastPage);
+    // 応答の「選択中の条件」に入ったメーカーを除く。残すと、一覧の上に全社分のタグが並んでしまう
+    data.refineList = data.refineList?.filter(({ key }) => key !== "manufacturerName");
     return data;
   }
 
