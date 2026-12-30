@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "メーカー非表示 for Nintendo",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "任天堂のセール一覧（公式サイト・Nintendo Store）から、選んだメーカーのソフトを非表示にしたり、主要メーカーだけに絞り込んだりできる非公式の拡張機能です。",
   "minimum_chrome_version": "111",
   "permissions": [

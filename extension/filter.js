@@ -9,14 +9,26 @@ const DEFAULT_MAJORS = [
   "ガンホー・オンライン・エンターテイメント", "クラウディッドレパードエンタテインメント",
   "コーエーテクモゲームス", "KONAMI", "コロプラ", "サイバーコネクトツー", "Cygames", "集英社ゲームズ",
   "スクウェア・エニックス", "スパイク・チュンソフト", "セガ", "タイトー", "タカラトミー",
-  "ディースリー・パブリッシャー", "日本一ソフトウェア", "日本ファルコム",
-  "バンダイナムコエンターテインメント", "ブシロード", "プラチナゲームズ", "フリュー",
-  "フロム・ソフトウェア", "マーベラス", "MAGES.", "レベルファイブ",
+  "ディースリー・パブリッシャー", "日本一ソフトウェア", "日本ファルコム", "ハムスター",
+  "バンダイナムコエンターテインメント", "ブシロード", "プラチナゲームズ", "フリュー", "フロム・ソフトウェア",
+  "マーベラス", "MAGES.", "レベルファイブ", "アートディンク", "株式会社アートディンク", "アクアプラス",
+  "エムツー", "カイロソフト", "グラスホッパー・マニファクチュア", "ケムコ", "ゲームフリーク", "講談社",
+  "サクセス", "サンソフト", "ジー・モード", "シティコネクション", "小学館", "スティング", "タカラトミーアーツ",
+  "(株)タカラトミーアーツ", "D4エンタープライズ", "DMM GAMES", "ニトロプラス", "ハピネット", "PLAYISM",
+  "ブロッコリー", "ポケットペア",
+  // 国内（同じ会社の別表記・連名）
+  "発売元：ポケモン／販売元：任天堂", "ソフト：任天堂  / 絵本：小学館", "Mojang AB/日本マイクロソフト",
   // 海外
   "2K", "Activision", "Blizzard Entertainment", "CD PROJEKT RED", "エレクトロニック・アーツ", "Epic Games",
   "Microsoft Studios", "Mojang/日本マイクロソフト", "PlayStation Publishing", "ROCKSTAR GAMES",
   "テイクツー・インタラクティブ・ジャパン", "THQ Nordic", "THQ Nordic ジャパン", "ユービーアイソフト",
-  "ベセスダ・ソフトワークス", "ワーナー", "WB Games",
+  "ベセスダ・ソフトワークス", "ワーナー", "WB Games", "11 bit studios", "505 Games", "Annapurna Interactive",
+  "Atari", "Bloober Team", "Coffee Stain", "ConcernedApe", "コードマスターズ", "Devolver Digital",
+  "Disney Electronic Content", "Gearbox Publishing", "Hello Games", "Innersloth", "IO Interactive",
+  "Klei Entertainment", "KRAFTON", "Larian Studios", "マイルストーン", "Nacon", "NEOWIZ", "NetEase Games",
+  "NEXON", "Owlcat Games", "Paradox Interactive", "PLAION", "Playdead", "QUANTIC DREAM", "Raw Fury",
+  "Remedy Entertainment", "SHIFT UP", "StudioMDHR", "Supergiant Games", "Team Cherry", "Team17", "Techland",
+  "Tencent Games", "thatgamecompany", "Valve Corporation", "WayForward", "ZA/UM",
 ];
 
 // 保存されている設定そのもの
